@@ -203,5 +203,27 @@ async def on_ready():
     if not poll_live_games.is_running():
         poll_live_games.start()
 
+@client.event
+async def on_message(message: discord.Message):
+    # Ignore messages sent by bots (including this bot)
+    if message.author.bot:
+        return
+
+    # Only react inside threads tracked in active_games
+    tracked_thread_ids = {game["thread"].id for game in active_games.values()}
+    if message.channel.id not in tracked_thread_ids:
+        return
+
+    content = message.content.lower()
+
+    if "goal" in content or "score" in content:
+        await message.add_reaction("🚨")
+    elif "ref" in content or "refs" in content:
+        await message.add_reaction("🦓")
+    elif "kraken hockey" in content:
+        await message.add_reaction("🦑")
+    elif "good bot" in content:
+        await message.reply("gotchu fam")
+
 
 client.run(TOKEN)
